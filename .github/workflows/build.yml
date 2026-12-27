@@ -12,6 +12,30 @@ jobs:
       - uses: actions/checkout@v6
       - name: Unzip project
         run: unzip -o "$(ls *.zip | head -n 1)" -x '.github/*'
+      - name: Add app icon
+        run: |
+          R=app/src/main/res
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26
+          cat > $R/drawable/ic_bg.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#6B4F4F"/></shape>
+          EOF
+          cat > $R/drawable/ic_fg.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#FFF4E6" android:pathData="M36,44H66V60Q66,70 56,70H46Q36,70 36,60Z"/>
+            <path android:fillColor="#FFF4E6" android:pathData="M66,48H70Q77,48 77,55Q77,62 66,62V57Q72,57 72,55Q72,53 66,53Z"/>
+            <path android:fillColor="#E8A87C" android:pathData="M28,74Q42,70 54,76Q66,70 80,74V80Q66,76 54,82Q42,76 28,80Z"/>
+            <path android:fillColor="#F2C9A5" android:pathData="M44,40Q40,35 44,31Q47,28 45,25Q51,29 48,33Q45,36 47,40Z"/>
+            <path android:fillColor="#F2C9A5" android:pathData="M55,40Q51,35 55,31Q58,28 56,25Q62,29 59,33Q56,36 58,40Z"/>
+          </vector>
+          EOF
+          cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@drawable/ic_bg"/>
+            <foreground android:drawable="@drawable/ic_fg"/>
+          </adaptive-icon>
+          EOF
+          M=app/src/main/AndroidManifest.xml
+          grep -q 'android:icon' $M || sed -i 's|<application |<application android:icon="@mipmap/ic_launcher" |' $M
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
