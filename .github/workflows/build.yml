@@ -2,7 +2,6 @@ name: Build APK
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Unzip project
+        run: unzip -o "$(ls *.zip | head -n 1)" -x '.github/*'
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
