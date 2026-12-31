@@ -1,20 +1,38 @@
 # ☕ Study Nook
 
-A cozy Material 3 study tracker for Android, built with Kotlin and Jetpack Compose.
+A cozy study tracker for Android with an iOS-inspired look, built with Kotlin and Jetpack Compose.
 
 ## Features
-- Pomodoro (25 min focus, 5 min break) and stopwatch
-- Flashcards with a flip-and-score quiz
-- Weekly study-time total
-- Calm generated music with play, pause and skip
-- Gentle and "toxic" motivation, changing every 20 seconds
-- Five theme colours, with light and dark mode
-- Email and password login
+- Pomodoro with progress ring, and stopwatch. The screen stays on while running
+- Flashcards with flip quiz
+- Calendar with events shown on the timer page the day before and on the day
+- AI tab: ask questions, or get drawn lessons with voice (Gemini)
+- Friends leaderboard for weekly study time
+- Google or email sign-in with cloud sync
+- Glass-style sliding tab bar, animations, five accent colours, light and dark mode
+- Soft rain, ocean wave and spa chime sounds
+- In-app updates from GitHub Releases
 
-## Using the app
-1. Create an account with an email and a password of at least 8 characters.
-2. **Focus:** choose Pomodoro or Stopwatch and tap Start. Time is saved when you pause, reset or finish a focus block.
-3. **Cards:** add questions and answers, then tap "Quiz me".
+## Setup
+1. Create a Firebase project with the Android package `com.example.studynook` and add your debug SHA-1.
+2. Enable Authentication (Google and Email/Password), Firestore and AI Logic (Gemini Developer API).
+3. Add the repository secrets `GOOGLE_SERVICES_JSON` and `DEBUG_KEYSTORE_BASE64`. Never commit either one as a file.
+4. Publish these Firestore rules:
 
-## Your data
-Accounts and progress are stored only on your device. There is no sync, backup or password reset, and uninstalling the app deletes everything.
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /users/{u} { allow read, write: if request.auth.uid == u; }
+    match /groups/{g}/members/{u} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == u;
+    }
+  }
+}
+```
+
+5. For AI on each device: copy the setup code in the AI tab and add it under Firebase App Check > Manage debug tokens. Keep codes private.
+
+## Build and update
+Every push to `main` builds the APK and publishes a release. In the app, open **Settings > Check for updates**. The repository must be public for this to work.
